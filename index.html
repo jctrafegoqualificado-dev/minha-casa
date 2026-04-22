@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minha Casa — Gestão Financeira Pessoal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --azul:       #1a1aff;
+      --azul-mid:   #2d2de0;
+      --azul-dark:  #0d0d1a;
+      --azul-light: #eeeeff;
+      --branco:     #ffffff;
+      --cinza-bg:   #f5f5fa;
+      --cinza-borda:#e0e0f0;
+      --cinza-txt:  #555568;
+      --verde:      #00b37e;
+      --vermelho:   #e53935;
+      --amarelo:    #f59e0b;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--cinza-bg);
+      color: #1a1a2e;
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--azul-dark);
+      padding: 28px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header .titulo-bloco h1 {
+      color: #fff;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    header .titulo-bloco span {
+      color: #8888cc;
+      font-size: 0.8rem;
+      font-weight: 400;
+    }
+    header .badge-data {
+      background: rgba(255,255,255,0.08);
+      color: #aaaadd;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+    }
+
+    /* LAYOUT */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    /* SEÇÃO */
+    .secao {
+      margin-bottom: 40px;
+    }
+    .secao-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--cinza-borda);
+    }
+    .secao-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .icon-metas    { background: #eeeeff; color: var(--azul); }
+    .icon-curto    { background: #fff3cd; color: #b45309; }
+    .icon-renda    { background: #d1fae5; color: #065f46; }
+    .icon-orcamento{ background: #ede9fe; color: #7c3aed; }
+    .icon-parcelas { background: #fee2e2; color: #991b1b; }
+    .icon-dividas  { background: #fef3c7; color: #92400e; }
+
+    .secao-header h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--azul-dark);
+    }
+    .secao-header .sub {
+      font-size: 0.75rem;
+      color: var(--cinza-txt);
+      font-weight: 400;
+    }
+
+    /* CARD */
+    .card {
+      background: var(--branco);
+      border-radius: 14px;
+      border: 1px solid var(--cinza-borda);
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    /* GRID 2 colunas */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* META LONGO PRAZO */
+    .meta-item {
+      background: var(--azul-light);
+      border-radius: 12px;
+      padding: 18px 20px;
+      border-left: 4px solid var(--azul);
+    }
+    .meta-item h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--azul-dark);
+      margin-bottom: 10px;
+    }
+    .campo-linha {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .campo-linha label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--cinza-txt);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .campo-linha input,
+    .campo-linha textarea,
+    .campo-linha select {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.88rem;
+      padding: 8px 12px;
+      border: 1px solid var(--cinza-borda);
+      border-radius: 8px;
+      background: #fff;
+      color: #1a1a2e;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+    .campo-linha input:focus,
+    .campo-linha textarea:focus {
+      border-color: var(--azul);
+    }
+    .campo-linha textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    /* META CURTO PRAZO */
+    .meta-curto {
+      background: #fffbeb;
+      border-left-color: var(--amarelo);
+      border-radius: 12px;
+      padding: 18px 20px;
+      border-left: 4px solid var(--amarelo);
+    }
+
+    /* TABELA */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    thead tr {
+      background: var(--azul-dark);
+      color: #fff;
+    }
+    thead th {
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.78rem;
+      letter-spacing: 0.3px;
+    }
+    tbody tr {
+      border-bottom: 1px solid var(--cinza-borda);
+      transition: background 0.15s;
+    }
+    tbody tr:hover { background: var(--cinza-bg); }
+    tbody td {
+      padding: 10px 14px;
+      color: #1a1a2e;
+    }
+    tbody td input {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      border: none;
+      background: transparent;
+      width: 100%;
+      outline: none;
+      color: #1a1a2e;
+    }
+    tbody td input:focus {
+      background: #f0f0ff;
+      border-radius: 4px;
+      padding: 2px 6px;
+    }
+    .btn-add-linha {
+      margin-top: 10px;
+      background: none;
+      border: 1px dashed var(--azul);
+      color: var(--azul);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-add-linha:hover { background: var(--azul-light); }
+
+    /* BADGE STATUS */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .badge-ok      { background: #d1fae5; color: #065f46; }
+    .badge-atrasado{ background: #fee2e2; color: #991b1b; }
+    .badge-parcial { background: #fef3c7; color: #92400e; }
+
+    /* ORÇAMENTO CATEGORIAS */
+    .orcamento-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 800px) { .orcamento-grid { grid-template-columns: repeat(2, 1fr); } }
+    .orcamento-col {
+      background: var(--cinza-bg);
+      border-radius: 10px;
+      padding: 16px;
+      border: 1px solid var(--cinza-borda);
+    }
+    .orcamento-col h4 {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+    .col-indispensavel h4 { color: #991b1b; }
+    .col-necessario h4    { color: #92400e; }
+    .col-possivel h4      { color: #1d4ed8; }
+    .col-superfluo h4     { color: var(--cinza-txt); }
+    .orcamento-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .orcamento-item input.descricao {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      border: none;
+      background: transparent;
+      flex: 1;
+      outline: none;
+      color: #1a1a2e;
+      border-bottom: 1px dashed var(--cinza-borda);
+    }
+    .orcamento-item input.valor {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      width: 80px;
+      text-align: right;
+      outline: none;
+      color: #1a1a2e;
+      border-bottom: 1px dashed var(--cinza-borda);
+    }
+    .total-col {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--cinza-borda);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--azul-dark);
+    }
+
+    /* RESUMO FINANCEIRO */
+    .resumo-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 700px) { .resumo-cards { grid-template-columns: 1fr; } }
+    .resumo-card {
+      background: var(--branco);
+      border-radius: 12px;
+      border: 1px solid var(--cinza-borda);
+      padding: 18px 20px;
+      text-align: center;
+    }
+    .resumo-card .label { font-size: 0.72rem; color: var(--cinza-txt); font-weight: 600; text-transform: uppercase; margin-bottom: 6px; }
+    .resumo-card .valor { font-size: 1.6rem; font-weight: 800; }
+    .val-verde   { color: var(--verde); }
+    .val-vermelho{ color: var(--vermelho); }
+    .val-azul    { color: var(--azul); }
+
+    /* BOTÃO SALVAR */
+    .btn-salvar {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: var(--azul);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(26,26,255,0.35);
+      z-index: 100;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-salvar:hover { background: var(--azul-mid); transform: translateY(-2px); }
+    .btn-salvar:active { transform: translateY(0); }
+
+    /* NOTA */
+    .nota {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.82rem;
+      color: #78350f;
+      margin-top: 14px;
+    }
+
+    /* PROGRESSO */
+    .progresso-wrap { margin-top: 8px; }
+    .progresso-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--cinza-txt);
+      margin-bottom: 4px;
+    }
+    .progresso-bar {
+      height: 6px;
+      background: var(--cinza-borda);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .progresso-fill {
+      height: 100%;
+      border-radius: 10px;
+      background: var(--azul);
+      transition: width 0.4s;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="titulo-bloco">
+    <h1>🏠 Minha Casa — Gestão Financeira Pessoal</h1>
+    <span>João Costa · Atualizado em <span id="dataAtual"></span></span>
+  </div>
+  <div class="badge-data" id="dataBadge"></div>
+</header>
+
+<main>
+
+  <!-- ===== METAS LONGO PRAZO ===== -->
+  <div class="secao">
+    <div class="secao-header">
+      <div class="secao-icon icon-metas">🎯</div>
+      <div>
+        <h2>Metas a Longo Prazo</h2>
+        <span class="sub">Visão de futuro — onde você quer chegar</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+
+      <!-- Transição Profissional -->
+      <div class="meta-item card">
+        <h3>💼 Transição Profissional</h3>
+        <div class="campo-linha">
+          <label>Para onde você quer ir?</label>
+          <input type="text" placeholder="Ex: Trabalhar 100% com marketing digital..." id="transicao_destino">
+        </div>
+        <div class="campo-linha">
+          <label>Em quantos anos?</label>
+          <input type="text" placeholder="Ex: 3 anos (até 2029)" id="transicao_anos">
+        </div>
+        <div class="campo-linha">
+          <label>Passos a médio prazo (1-2 anos)</label>
+          <textarea placeholder="Ex: Chegar a R$10k/mês de faturamento, demitir da CLT..." id="transicao_medio"></textarea>
+        </div>
+        <div class="campo-linha">
+          <label>Passos a longo prazo (+3 anos)</label>
+          <textarea placeholder="Ex: Montar agência, escalar para R$50k/mês..." id="transicao_longo"></textarea>
+        </div>
+      </div>
+
+      <!-- Comprar Carro -->
+      <div class="meta-item card">
+        <h3>🚗 Comprar um Carro</h3>
+        <div class="campo-linha">
+          <label>Qual carro / modelo desejado?</label>
+          <input type="text" placeholder="Ex: HB20 2023, Onix Plus..." id="carro_modelo">
+        </div>
+        <div class="campo-linha">
+          <label>Valor estimado</label>
+          <input type="text" placeholder="Ex: R$ 60.000" id="carro_valor">
+        </div>
+        <div class="campo-linha">
+          <label>Prazo alvo</label>
+          <input type="text" placeholder="Ex: Dezembro 2026" id="carro_prazo">
+        </div>
+        <div class="campo-linha">
+          <label>Estratégia (entrada + parcelas / à vista)</label>
+          <textarea placeholder="Ex: Juntar R$15k de entrada, financiar o restante..." id="carro_estrategia"></textarea>
+        </div>
+      </div>
+
+      <!-- Se Mudar de Casa -->
+      <div class="meta-item card" style="border-left-color: #7c3aed; background: #f5f3ff;">
+        <h3>🏡 Se Mudar de Casa</h3>
+        <div class="campo-linha">
+          <label>Tipo de imóvel desejado</label>
+          <input type="text" placeholder="Ex: Apartamento 3 quartos em Curitiba..." id="casa_tipo">
+        </div>
+        <div class="campo-linha">
+          <label>Bairro / região</label>
+          <input type="text" placeholder="Ex: Portão, Água Verde..." id="casa_bairro">
+        </div>
+        <div class="campo-linha">
+          <label>Valor estimado / aluguel ou compra?</label>
+          <input type="text" placeholder="Ex: Compra ~R$350k ou aluguel ~R$2.500" id="casa_valor">
+        </div>
+        <div class="campo-linha">
+          <label>Prazo alvo</label>
+          <input type="text" placeholder="Ex: 2027 / 2028" id="casa_prazo">
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== METAS CURTO E MÉDIO PRAZO ===== -->
+  <div class="secao">
+    <div class="secao-header">
+      <div class="secao-icon icon-curto">⚡</div>
+      <div>
+        <h2>Metas a Curto e Médio Prazo</h2>
+        <span class="sub">Próximos passos concretos — com datas</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+
+      <!-- Enseja -->
+      <div class="meta-curto card">
+        <h3>📋 Enseja</h3>
+        <div class="campo-linha">
+          <label>Data prevista</label>
+          <input type="date" id="enseja_data">
+        </div>
+        <div class="campo-linha">
+          <label>O que precisa fazer antes?</label>
+          <textarea placeholder="Ex: Reunir documentação, pagamento, inscrição..." id="enseja_passos"></textarea>
+        </div>
+        <div class="campo-linha">
+          <label>Status</label>
+          <select id="enseja_status">
+            <option value="">Selecionar...</option>
+            <option>Não iniciado</option>
+            <option>Em andamento</option>
+            <option>Aguardando data</option>
+            <option>Concluído</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Faculdade -->
+      <div class="meta-curto card">
+        <h3>🎓 Matricular na Faculdade</h3>
+        <div class="campo-linha">
+          <label>Data prevista para matrícula</label>
+          <input type="date" id="faculdade_data">
+        </div>
+        <div class="campo-linha">
+          <label>Curso / Instituição</label>
+          <input type="text" placeholder="Ex: Gestão Comercial - UNINTER..." id="faculdade_curso">
+        </div>
+        <div class="campo-linha">
+          <label>Custo mensal estimado</label>
+          <input type="text" placeholder="Ex: R$ 350/mês" id="faculdade_custo">
+        </div>
+        <div class="campo-linha">
+          <label>Status</label>
+          <select id="faculdade_status">
+            <option value="">Selecionar...</option>
+            <option>Não iniciado</option>
+            <option>Pesquisando opções</option>
+            <option>Aguardando data de matrícula</option>
+            <option>Matriculado</option>
+          </select>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== RENDA ===== -->
+  <div class="secao">
+    <div class="secao-header">
+      <div class="secao-icon icon-renda">💰</div>
+      <div>
+        <h2>1. Fontes de Renda</h2>
+        <span class="sub">Tudo que entra — sua renda + renda da Irene</span>
+      </div>
+    </div>
+
+    <div class="resumo-cards">
+      <div class="resumo-card">
+        <div class="label">Renda Total João</div>
+        <div class="valor val-verde" id="totalJoao">R$ 0</div>
+      </div>
+      <div class="resumo-card">
+        <div class="label">Renda Total Irene</div>
+        <div class="valor val-azul" id="totalIrene">R$ 0</div>
+      </div>
+      <div class="resumo-card">
+        <div class="label">Renda Familiar Total</div>
+        <div class="valor val-verde" id="totalFamilia">R$ 0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <table id="tabelaRenda">
+        <thead>
+          <tr>
+            <th>Fonte de Renda</th>
+            <th>Pessoa</th>
+            <th>Valor Líquido (R$)</th>
+            <th>Frequência</th>
+            <th>Observação</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input type="text" placeholder="Tráfego pago / gestão de clientes" class="fonte"></td>
+            <td><input type="text" placeholder="João" class="pessoa"></td>
+            <td><input type="number" placeholder="0,00" class="valor-renda" step="0.01"></td>
+            <td><input type="text" placeholder="Mensal"></td>
+            <td><input type="text" placeholder="Valor variável ou fixo?"></td>
+          </tr>
+          <tr>
+            <td><input type="text" placeholder="Barbearia Lord of Barba" class="fonte"></td>
+            <td><input type="text" placeholder="João" class="pessoa"></td>
+            <td><input type="number" placeholder="0,00" class="valor-renda" step="0.01"></td>
+            <td><input type="text" placeholder="Mensal"></td>
+            <td><input type="text" placeholder="Pró-labore ou retirada"></td>
+          </tr>
+          <tr>
+            <td><input type="text" placeholder="Renda da Irene" class="fonte"></td>
+            <td><input type="text" placeholder="Irene" class="pessoa irene"></td>
+            <td><input type="number" placeholder="0,00" class="valor-renda" step="0.01"></td>
+            <td><input type="text" placeholder="Mensal"></td>
+            <td><input type="text" placeholder="CLT / PJ / Autônoma?"></td>
+          </tr>
+        </tbody>
+      </table>
+      <button class="btn-add-linha" onclick="addLinhaRenda()">+ Adicionar fonte de renda</button>
+    </div>
+  </div>
+
+  <!-- ===== ORÇAMENTO FAMILIAR ===== -->
+  <div class="secao">
+    <div class="secao-header">
+      <div class="secao-icon icon-orcamento">📊</div>
+      <div>
+        <h2>2. Orçamento Familiar</h2>
+        <span class="sub">Custo de vida real — classifique cada gasto</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="orcamento-grid">
+
+        <!-- INDISPENSÁVEL -->
+        <div class="orcamento-col col-indispensavel">
+          <h4>🔴 Indispensável</h4>
+          <p style="font-size:0.72rem; color:#888; margin-bottom:12px;">Sem isso a vida para</p>
+          <div id="indispensavel-itens">
+            <div class="orcamento-item"><input class="descricao" type="text" placeholder="Aluguel / moradia"><input class="valor orc-valor" type="number" placeholder="0"></div>
+            <div class="orcamento-item"><input class="descricao" type="text" placeholder="Alimentação"><input class="valor orc-valor" type="number" placeholder="0"></div>
+            <div class="orcamento-item"><input class="descricao" type="text" placeholder="Energia elétrica"><input class="valor orc-valor" type="number" placeholder="0"></div>
+            <div class="orcamento-item"><input class="descricao" type="text" placeholder="Água"><input class="valor orc-valor" type="number" placeholder="0"></div>
+            <div class="orcamento-item"><input class="descricao" type="text" placeholder="Internet"><input class="valor orc-valor" type="number" placeholder="0"></div>
+            <div class="orcamento-item"><input class="descricao" type="text" placeholder="Transporte"><input class="valor orc-valor" type="number" placeholder="0"></div>
+          </div>
+          <button class="btn-add-linha" onclick="addOrcamento('indispensavel-itens')">+</button>
+          <div class="total-col"><span>Total</span><span id="tot-indispensavel">R$ 0</span></div>
+        </div>
+
+        <!-- NECESSÁRIO -->
+        <div class="orcamento-col col-necessario">
+          <h4>🟠 Necessário</h4>
+          <p style="font-size:0.72rem; color:#888; margin-bottom:12px;">Importante mas tem margem</p>
+          <div id="necessario-itens">
+            <div class="orcamento-item"><input class="descricao" type="text" placeholder="Plano de saúde"><input class="valor orc-valor" type="number" placeholder="0"></div>
+            <div class="orcamento-item"><input class="descricao" type="text" placeholder="Escola / faculdade"><input class="valor orc-valor" type="number" placeholder="0"></div>
+            <div class="orcamento-item"><input class="descricao" type="text" placeholder="Remédios / farmácia"><input class="valor orc-valor" type="number" placeholder="0"></div>
+            <div class="orcamento-item"><input class="descricao" type="text" placeholder="Celular"><input class="valor orc-valor" type="number" placeholder="0"></div>
+          </div>
+          <button class="btn-add-linha" onclick="addOrcamento('necessario-itens')">+</button>
+          <div class="total-col"><span>Total</span><span id="tot-necessario">R$ 0</span></div>
+        </div>
+
+        <!-- POSSÍVEL -->
+        <div class="orcamento-col col-possivel">
+          <h4>🔵 Possível</h4>
+          <p style="font-size:0.72rem; color:#888; margin-bottom:12px;">Conforto e qualidade de vida</p>
+          <div id="possivel-itens">
+            <div class="orcamento-item"><input class="descricao" type="text" placeholder="Lazer / saídas"><input class="valor orc-valor" type="number" placeholder="0"></div>
+            <div class="orcamento-item"><input class="descricao" type="text" placeholder="Streaming (Netflix, etc)"><input class="valor orc-valor" type="number" placeholder="0"></div>
+            <div class="orcamento-item"><input class="descricao" type="text" placeholder="Academia"><input class="valor orc-valor" type="number" placeholder="0"></div>
+            <div class="orcamento-item"><input class="descricao" type="text" placeholder="Roupas / compras"><input class="valor orc-valor" type="number" placeholder="0"></div>
+          </div>
+          <button class="btn-add-linha" onclick="addOrcamento('possivel-itens')">+</button>
+          <div class="total-col"><span>Total</span><span id="tot-possivel">R$ 0</span></div>
+        </div>
+
+        <!-- SUPÉRFLUO -->
+        <div class="orcamento-col col-superfluo">
+          <h4>⚪ Supérfluo</h4>
+          <p style="font-size:0.72rem; color:#888; margin-bottom:12px;">Dá pra cortar sem dor</p>
+          <div id="superfluo-itens">
+            <div class="orcamento-item"><input class="descricao" type="text" placeholder="Delivery / iFood"><input class="valor orc-valor" type="number" placeholder="0"></div>
+            <div class="orcamento-item"><input class="descricao" type="text" placeholder="Compras por impulso"><input class="valor orc-valor" type="number" placeholder="0"></div>
+            <div class="orcamento-item"><input class="descricao" type="text" placeholder="Assinaturas extras"><input class="valor orc-valor" type="number" placeholder="0"></div>
+          </div>
+          <button class="btn-add-linha" onclick="addOrcamento('superfluo-itens')">+</button>
+          <div class="total-col"><span>Total</span><span id="tot-superfluo">R$ 0</span></div>
+        </div>
+
+      </div>
+
+      <div style="margin-top:20px; padding-top:16px; border-top:2px solid var(--cinza-borda); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div style="font-size:0.88rem; color:var(--cinza-txt);">
+          Custo total mensal: <strong id="custoTotal" style="color:#1a1a2e; font-size:1.1rem;">R$ 0</strong>
+        </div>
+        <div style="font-size:0.88rem; color:var(--cinza-txt);">
+          Sobra líquida: <strong id="sobra" style="font-size:1.1rem;">R$ 0</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PARCELAMENTOS ===== -->
+  <div class="secao">
+    <div class="secao-header">
+      <div class="secao-icon icon-parcelas">💳</div>
+      <div>
+        <h2>3. Contas Parceladas</h2>
+        <span class="sub">Tudo que está sendo pago em parcelas agora</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <table id="tabelaParcelas">
+        <thead>
+          <tr>
+            <th>Descrição</th>
+            <th>Valor Parcela (R$)</th>
+            <th>Parcelas restantes</th>
+            <th>Total restante</th>
+            <th>Vencimento</th>
+            <th>Cartão / banco</th>
+          </tr>
+        </thead>
+        <tbody id="bodyParcelas">
+          <tr>
+            <td><input type="text" placeholder="Ex: Celular Samsung"></td>
+            <td><input type="number" placeholder="0,00" class="parc-valor" step="0.01"></td>
+            <td><input type="number" placeholder="0" class="parc-restantes"></td>
+            <td class="parc-total">R$ 0</td>
+            <td><input type="text" placeholder="Todo dia 10"></td>
+            <td><input type="text" placeholder="Nubank"></td>
+          </tr>
+          <tr>
+            <td><input type="text" placeholder="Ex: TV / eletrodoméstico"></td>
+            <td><input type="number" placeholder="0,00" class="parc-valor" step="0.01"></td>
+            <td><input type="number" placeholder="0" class="parc-restantes"></td>
+            <td class="parc-total">R$ 0</td>
+            <td><input type="text" placeholder="Todo dia 15"></td>
+            <td><input type="text" placeholder="Cartão C&A"></td>
+          </tr>
+        </tbody>
+      </table>
+      <button class="btn-add-linha" onclick="addLinhaParcela()">+ Adicionar parcelamento</button>
+
+      <div style="margin-top:14px; font-size:0.88rem; color:var(--cinza-txt);">
+        Total comprometido/mês com parcelas: <strong id="totalParcelas" style="color:#991b1b; font-size:1.05rem;">R$ 0</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DÍVIDAS ATRASADAS ===== -->
+  <div class="secao">
+    <div class="secao-header">
+      <div class="secao-icon icon-dividas">⚠️</div>
+      <div>
+        <h2>4. Dívidas e Contas Atrasadas</h2>
+        <span class="sub">Tudo do passado que ainda precisa ser resolvido</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <table id="tabelaDividas">
+        <thead>
+          <tr>
+            <th>Credor / Descrição</th>
+            <th>Valor Original (R$)</th>
+            <th>Juros / Multa estimada</th>
+            <th>Valor Total Hoje</th>
+            <th>Desde quando</th>
+            <th>Status</th>
+            <th>Prioridade</th>
+          </tr>
+        </thead>
+        <tbody id="bodyDividas">
+          <tr>
+            <td><input type="text" placeholder="Ex: Serasa / banco X"></td>
+            <td><input type="number" placeholder="0,00" step="0.01" class="div-original"></td>
+            <td><input type="text" placeholder="Ex: 10%"></td>
+            <td><input type="number" placeholder="0,00" step="0.01"></td>
+            <td><input type="text" placeholder="Ex: Jan/2024"></td>
+            <td>
+              <select style="font-family:Inter;font-size:0.82rem;border:1px solid #ddd;border-radius:6px;padding:4px 8px;">
+                <option>Em aberto</option>
+                <option>Negociando</option>
+                <option>Parcelado</option>
+                <option>Quitado</option>
+              </select>
+            </td>
+            <td>
+              <select style="font-family:Inter;font-size:0.82rem;border:1px solid #ddd;border-radius:6px;padding:4px 8px;">
+                <option>Alta</option>
+                <option>Média</option>
+                <option>Baixa</option>
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <td><input type="text" placeholder="Ex: Cartão de crédito"></td>
+            <td><input type="number" placeholder="0,00" step="0.01" class="div-original"></td>
+            <td><input type="text" placeholder="Ex: rotativo"></td>
+            <td><input type="number" placeholder="0,00" step="0.01"></td>
+            <td><input type="text" placeholder="Ex: Mar/2024"></td>
+            <td>
+              <select style="font-family:Inter;font-size:0.82rem;border:1px solid #ddd;border-radius:6px;padding:4px 8px;">
+                <option>Em aberto</option>
+                <option>Negociando</option>
+                <option>Parcelado</option>
+                <option>Quitado</option>
+              </select>
+            </td>
+            <td>
+              <select style="font-family:Inter;font-size:0.82rem;border:1px solid #ddd;border-radius:6px;padding:4px 8px;">
+                <option>Alta</option>
+                <option>Média</option>
+                <option>Baixa</option>
+              </select>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <button class="btn-add-linha" onclick="addLinhaDivida()">+ Adicionar dívida</button>
+
+      <div style="margin-top:14px; font-size:0.88rem; color:var(--cinza-txt);">
+        Total em dívidas: <strong id="totalDividas" style="color:#991b1b; font-size:1.05rem;">R$ 0</strong>
+      </div>
+
+      <div class="nota">
+        ⚠️ <strong>Dica:</strong> Priorize quitar primeiro as dívidas com maior juros (rotativo de cartão chega a 400% ao ano). Depois use a bola de neve: quite a menor e aplique o valor na próxima.
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<button class="btn-salvar" onclick="salvarDados()">💾 Salvar dados</button>
+
+<script>
+  // DATA
+  const hoje = new Date();
+  const fmt = hoje.toLocaleDateString('pt-BR', { day:'2-digit', month:'long', year:'numeric' });
+  document.getElementById('dataAtual').textContent = fmt;
+  document.getElementById('dataBadge').textContent = '📅 ' + fmt;
+
+  // SALVAR / CARREGAR (localStorage)
+  function salvarDados() {
+    const inputs = document.querySelectorAll('input, textarea, select');
+    const dados = {};
+    inputs.forEach((el, i) => {
+      if (el.id) dados[el.id] = el.value;
+    });
+    localStorage.setItem('minhacasa_dados', JSON.stringify(dados));
+    const btn = document.querySelector('.btn-salvar');
+    btn.textContent = '✅ Salvo!';
+    setTimeout(() => btn.textContent = '💾 Salvar dados', 2000);
+  }
+
+  function carregarDados() {
+    const dados = JSON.parse(localStorage.getItem('minhacasa_dados') || '{}');
+    Object.keys(dados).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = dados[id];
+    });
+  }
+
+  // ADICIONAR LINHAS
+  function addLinhaRenda() {
+    const tbody = document.querySelector('#tabelaRenda tbody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" placeholder="Nova fonte" class="fonte"></td>
+      <td><input type="text" placeholder="João / Irene" class="pessoa"></td>
+      <td><input type="number" placeholder="0,00" class="valor-renda" step="0.01"></td>
+      <td><input type="text" placeholder="Mensal"></td>
+      <td><input type="text" placeholder="Observação"></td>`;
+    tbody.appendChild(tr);
+    atualizarRenda();
+    tr.querySelectorAll('.valor-renda').forEach(el => el.addEventListener('input', atualizarRenda));
+  }
+
+  function addLinhaParcela() {
+    const tbody = document.getElementById('bodyParcelas');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" placeholder="Descrição"></td>
+      <td><input type="number" placeholder="0,00" class="parc-valor" step="0.01"></td>
+      <td><input type="number" placeholder="0" class="parc-restantes"></td>
+      <td class="parc-total">R$ 0</td>
+      <td><input type="text" placeholder="Vencimento"></td>
+      <td><input type="text" placeholder="Cartão/banco"></td>`;
+    tbody.appendChild(tr);
+    atualizarParcelas();
+    tr.querySelectorAll('.parc-valor,.parc-restantes').forEach(el => el.addEventListener('input', atualizarParcelas));
+  }
+
+  function addLinhaDivida() {
+    const tbody = document.getElementById('bodyDividas');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" placeholder="Credor"></td>
+      <td><input type="number" placeholder="0,00" step="0.01" class="div-original"></td>
+      <td><input type="text" placeholder="Juros"></td>
+      <td><input type="number" placeholder="0,00" step="0.01"></td>
+      <td><input type="text" placeholder="Desde quando"></td>
+      <td><select style="font-family:Inter;font-size:0.82rem;border:1px solid #ddd;border-radius:6px;padding:4px 8px;"><option>Em aberto</option><option>Negociando</option><option>Parcelado</option><option>Quitado</option></select></td>
+      <td><select style="font-family:Inter;font-size:0.82rem;border:1px solid #ddd;border-radius:6px;padding:4px 8px;"><option>Alta</option><option>Média</option><option>Baixa</option></select></td>`;
+    tbody.appendChild(tr);
+    atualizarDividas();
+    tr.querySelectorAll('.div-original').forEach(el => el.addEventListener('input', atualizarDividas));
+  }
+
+  function addOrcamento(containerId) {
+    const container = document.getElementById(containerId);
+    const div = document.createElement('div');
+    div.className = 'orcamento-item';
+    div.innerHTML = `<input class="descricao" type="text" placeholder="Descrição"><input class="valor orc-valor" type="number" placeholder="0">`;
+    container.appendChild(div);
+    div.querySelector('.orc-valor').addEventListener('input', atualizarOrcamento);
+  }
+
+  // TOTAIS
+  function atualizarRenda() {
+    let joao = 0, irene = 0;
+    document.querySelectorAll('#tabelaRenda tbody tr').forEach(tr => {
+      const pessoa = tr.querySelector('.pessoa')?.value?.toLowerCase() || '';
+      const val = parseFloat(tr.querySelector('.valor-renda')?.value || 0);
+      if (pessoa.includes('irene')) irene += val;
+      else joao += val;
+    });
+    const fmt = v => 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits:2});
+    document.getElementById('totalJoao').textContent = fmt(joao);
+    document.getElementById('totalIrene').textContent = fmt(irene);
+    document.getElementById('totalFamilia').textContent = fmt(joao + irene);
+    window._rendaTotal = joao + irene;
+    atualizarSobra();
+  }
+
+  function atualizarOrcamento() {
+    let total = 0;
+    ['indispensavel','necessario','possivel','superfluo'].forEach(cat => {
+      let sub = 0;
+      document.querySelectorAll(`#${cat}-itens .orc-valor`).forEach(el => sub += parseFloat(el.value||0));
+      document.getElementById(`tot-${cat}`).textContent = 'R$ ' + sub.toLocaleString('pt-BR',{minimumFractionDigits:2});
+      total += sub;
+    });
+    document.getElementById('custoTotal').textContent = 'R$ ' + total.toLocaleString('pt-BR',{minimumFractionDigits:2});
+    window._custoTotal = total;
+    atualizarSobra();
+  }
+
+  function atualizarSobra() {
+    const renda = window._rendaTotal || 0;
+    const custo = window._custoTotal || 0;
+    const sobra = renda - custo;
+    const el = document.getElementById('sobra');
+    el.textContent = 'R$ ' + Math.abs(sobra).toLocaleString('pt-BR',{minimumFractionDigits:2});
+    el.style.color = sobra >= 0 ? '#00b37e' : '#e53935';
+    if (sobra < 0) el.textContent = '−' + el.textContent;
+  }
+
+  function atualizarParcelas() {
+    let total = 0;
+    document.querySelectorAll('#bodyParcelas tr').forEach(tr => {
+      const val = parseFloat(tr.querySelector('.parc-valor')?.value || 0);
+      const rest = parseFloat(tr.querySelector('.parc-restantes')?.value || 0);
+      const totalParc = val * rest;
+      const tdTotal = tr.querySelector('.parc-total');
+      if (tdTotal) tdTotal.textContent = 'R$ ' + totalParc.toLocaleString('pt-BR',{minimumFractionDigits:2});
+      total += val;
+    });
+    document.getElementById('totalParcelas').textContent = 'R$ ' + total.toLocaleString('pt-BR',{minimumFractionDigits:2});
+  }
+
+  function atualizarDividas() {
+    let total = 0;
+    document.querySelectorAll('#bodyDividas .div-original').forEach(el => total += parseFloat(el.value||0));
+    document.getElementById('totalDividas').textContent = 'R$ ' + total.toLocaleString('pt-BR',{minimumFractionDigits:2});
+  }
+
+  // EVENTOS
+  document.addEventListener('input', e => {
+    if (e.target.classList.contains('valor-renda')) atualizarRenda();
+    if (e.target.classList.contains('orc-valor')) atualizarOrcamento();
+    if (e.target.classList.contains('parc-valor') || e.target.classList.contains('parc-restantes')) atualizarParcelas();
+    if (e.target.classList.contains('div-original')) atualizarDividas();
+  });
+
+  // INIT
+  carregarDados();
+  atualizarRenda();
+  atualizarOrcamento();
+  atualizarParcelas();
+  atualizarDividas();
+</script>
+
+</body>
+</html>
